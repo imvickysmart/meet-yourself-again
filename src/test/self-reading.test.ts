@@ -19,6 +19,13 @@ describe("Self. reading rules", () => {
     expect(new Set(allCards.map((c) => c.title)).size).toBe(allCards.length);
     expect(new Set(allCards.map((c) => c.body)).size).toBe(allCards.length);
   });
+  it("keeps every visible card body between 15 and 25 words", () => {
+    for (const card of allCards) {
+      const words = card.body.trim().split(/\s+/);
+      expect(words.length, card.title).toBeGreaterThanOrEqual(15);
+      expect(words.length, card.title).toBeLessThanOrEqual(25);
+    }
+  });
   it("ranks exactly ten distinct extras with explicit interest taking priority", () => {
     const feedback: Record<string, Feedback> = {};
     for (const c of cards) feedback[c.id] = c.topic === 0 ? "yes" : "no";
@@ -74,6 +81,9 @@ describe("Self. reading rules", () => {
   });
   it("validates persisted progress before restoration", () => {
     expect(journeySchema.safeParse(initialJourney).success).toBe(true);
+    const legacy = { ...initialJourney } as Record<string, unknown>;
+    delete legacy["tutorialSeen"];
+    expect(journeySchema.parse(legacy).tutorialSeen).toBe(false);
     expect(
       journeySchema.safeParse({ ...initialJourney, index: 400, feedback: { bad: "invalid" } })
         .success,

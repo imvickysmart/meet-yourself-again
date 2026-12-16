@@ -1,4 +1,5 @@
 # Self. prototype
+- [ ] Reduce copy and cognitive load across every screen; verify complete desktop/mobile flows.
 - [x] Create editorial landing and original geometric artwork.
 - [x] Complete local-only birth form, demo chart, eight chapters, gestures, feedback and revisiting.
 - [x] Add ten feedback-ranked cards, reflective portrait, saved/full reading, sharing, print and data controls.

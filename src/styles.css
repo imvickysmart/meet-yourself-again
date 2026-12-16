@@ -468,10 +468,7 @@ p {
 .sample-section {
   border-top: 1px solid var(--border);
   padding-block: 68px 82px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 80px;
-  align-items: center;
+  display: block;
 }
 .sample-copy .text-link {
   margin-top: 24px;
@@ -531,7 +528,7 @@ nav > a:not(.header-cta):hover {
   width: 100px;
   height: 100px;
 }
-.sample-card h3 {
+.sample-card h2 {
   font-size: 31px;
   line-height: 1.15;
   margin-bottom: 17px;
@@ -1334,10 +1331,7 @@ kbd {
   color: var(--muted-foreground);
 }
 .chapter-menu button {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 18px;
-  gap: 14px;
-  align-items: center;
+  display: block;
   text-align: left;
   border: 0;
   border-bottom: 1px solid var(--border);
@@ -1366,6 +1360,132 @@ kbd {
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 25px;
+}
+/* Compact editorial interface: secondary detail stays optional. */
+.hero-copy h1 {
+  margin: 0 0 32px;
+}
+.hero-demo {
+  margin-top: 18px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.sample-card h2 {
+  font-family: var(--font-display);
+  font-weight: 650;
+}
+.chapter-tile {
+  min-height: 170px;
+}
+.chapter-tile .topic-art {
+  margin-block: 4px 22px;
+}
+.chapter-tile h3 {
+  margin-bottom: 0;
+}
+.reading-disclaimer {
+  margin-top: 0;
+}
+.toolbar-actions {
+  align-items: center;
+}
+.toolbar-count {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  min-width: 14px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--background);
+  font-size: 8px;
+  line-height: 1;
+}
+.toolbar-actions .icon-button {
+  position: relative;
+}
+.status-message {
+  min-height: 30px;
+}
+.icon-button.back-form {
+  display: inline-flex;
+}
+.progress-label {
+  justify-content: flex-end;
+}
+.insight-card {
+  min-height: 440px;
+}
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+}
+.insight-card > p {
+  line-height: 1.7;
+}
+.reader-secondary {
+  justify-content: center;
+  gap: 20px;
+}
+.reader-secondary .icon-button svg + svg {
+  margin-left: -10px;
+}
+.swipe-tutorial {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 10px 12px;
+  margin-bottom: 13px;
+}
+.swipe-tutorial > svg {
+  flex-shrink: 0;
+}
+.swipe-tutorial p {
+  font-size: 10px;
+  line-height: 1.6;
+}
+.deep-dive h3 {
+  margin: 22px 0 8px;
+  font-size: 16px;
+}
+.deep-dive h3:first-child {
+  margin-top: 0;
+}
+.deep-dive p {
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+.menu-bottom {
+  justify-content: center;
+}
+.portrait-summary {
+  font-size: 15px !important;
+  color: var(--foreground) !important;
+}
+.collection-deep-dive {
+  border-top: 1px solid color-mix(in oklch, var(--ink) 20%, transparent);
+  margin-top: 18px;
+  padding-top: 14px;
+  font-size: 11px;
+}
+.collection-deep-dive summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.collection-deep-dive p {
+  margin-top: 12px;
+}
+.print-practice {
+  display: none;
+}
+.collection-card-actions {
+  justify-content: flex-end;
+  gap: 8px;
 }
 @media (min-width: 1440px) {
   .page-width {
@@ -1556,7 +1676,7 @@ kbd {
     max-width: 360px;
     padding: 26px;
   }
-  .sample-card h3 {
+  .sample-card h2 {
     font-size: 31px;
   }
   .chapters-section {
@@ -1577,7 +1697,7 @@ kbd {
     gap: 10px;
   }
   .chapter-tile {
-    min-height: 194px;
+    min-height: 160px;
     padding: 16px;
   }
   .chapter-tile h3 {
@@ -1718,7 +1838,7 @@ kbd {
   }
   .insight-card {
     padding: 23px;
-    min-height: 510px;
+    min-height: 420px;
   }
   .insight-card > .topic-art {
     width: 76px;
@@ -1844,6 +1964,7 @@ kbd {
   .status-message,
   .collection-actions,
   .collection-card-actions,
+  .collection-deep-dive,
   .print-help,
   .modal-overlay,
   .modal-content {
@@ -1875,5 +1996,11 @@ kbd {
   }
   .collection-card p {
     font-size: 11px;
+  }
+  .collection-card .print-practice {
+    display: block;
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+    padding-top: 12px;
   }
 }

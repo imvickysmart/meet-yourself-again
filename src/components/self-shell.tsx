@@ -1,7 +1,31 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Info, X } from "lucide-react";
+import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+
+export function IconButton({
+  label,
+  children,
+  className = "",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; children: ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          className={`icon-button ${className}`}
+          aria-label={label}
+          {...props}
+        >
+          {children}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent className="z-[100]">{label}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 export function Modal({
   open,
@@ -21,9 +45,14 @@ export function Modal({
         <Dialog.Content className="modal-content" aria-describedby={undefined}>
           <div className="modal-heading">
             <Dialog.Title>{title}</Dialog.Title>
-            <Dialog.Close className="icon-button" aria-label="Close dialog">
-              <X size={20} />
-            </Dialog.Close>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Dialog.Close className="icon-button" aria-label="Close dialog">
+                  <X size={20} />
+                </Dialog.Close>
+              </TooltipTrigger>
+              <TooltipContent className="z-[100]">Close dialog</TooltipContent>
+            </Tooltip>
           </div>
           {children}
         </Dialog.Content>
@@ -31,6 +60,7 @@ export function Modal({
     </Dialog.Root>
   );
 }
+
 export function SelfHeader() {
   const [about, setAbout] = useState(false);
   return (
@@ -43,50 +73,30 @@ export function SelfHeader() {
           self<span>.</span>
         </Link>
         <nav aria-label="Main navigation">
-          <a href="/#how-it-works" className="nav-how">
-            The experience
-          </a>
-          <button className="plain-button" onClick={() => setAbout(true)}>
-            Why Self.?
-          </button>
-          <Link to="/reading" className="header-cta">
-            Meet yourself <ArrowUpRight size={16} />
-          </Link>
+          <IconButton label="About Self." onClick={() => setAbout(true)}>
+            <Info size={19} />
+          </IconButton>
         </nav>
       </header>
-      <Modal open={about} onOpenChange={setAbout} title="A mirror, not a prediction.">
+      <Modal open={about} onOpenChange={setAbout} title="About Self.">
+        <p>Illustrative Vedic-inspired reflections. No chart calculation, placements or predictions.</p>
+        <p>Your feedback shapes extra cards and your portrait. This is not a validated assessment.</p>
         <p>
-          Self. borrows a language of reflection from Vedic astrology (Jyotisha), a diverse
-          tradition with many schools of interpretation.
+          Free and account-free. Details stay on this device; progress is session-only unless you
+          choose to save it.
         </p>
-        <p>
-          Every card is authored illustrative demo content. We do not calculate a chart, assign
-          planetary placements, or make predictions from your birth details.
-        </p>
-        <p>
-          Your responses and explicit topic interests rank the extra cards. Your final portrait
-          summarises that feedback — it is not a validated personality assessment.
-        </p>
-        <p>
-          Free. No account. No daily notifications. Birth details stay on this device. Progress
-          lasts for this browser session unless you choose to remember it on your device.
-        </p>
-        <p>
-          Use what is helpful and leave what isn’t. This is not medical, financial or professional
-          advice.
-        </p>
+        <p>Not medical, financial or professional advice.</p>
       </Modal>
     </>
   );
 }
+
 export function SelfFooter() {
   return (
     <footer className="site-footer page-width">
-      <Link to="/" className="wordmark">
+      <Link to="/" className="wordmark" aria-label="Self. home">
         self<span>.</span>
       </Link>
-      <span>A little cosmic. A lot human.</span>
-      <span>Illustrative by design. Always your choice.</span>
       <span>© {new Date().getFullYear()} Self.</span>
     </footer>
   );

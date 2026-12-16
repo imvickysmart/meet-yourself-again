@@ -2,17 +2,20 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   Bookmark,
   Check,
-  ChevronRight,
   Heart,
+  Info,
   List,
   LockKeyhole,
+  MoveHorizontal,
+  Plus,
+  Printer,
   RotateCcw,
   Share2,
   SkipForward,
   Sparkles,
+  UserRound,
   X,
 } from "lucide-react";
 import {
@@ -31,7 +34,7 @@ import {
   type Journey,
 } from "../lib/self-reading";
 import { SelfArt, TopicArt } from "./self-art";
-import { Modal } from "./self-shell";
+import { IconButton, Modal } from "./self-shell";
 
 type History = {
   index: number;
@@ -40,7 +43,8 @@ type History = {
   id: string;
   previous: Feedback | undefined;
 };
-type DialogName = "menu" | "why" | "clear" | "share" | null;
+type DialogName = "menu" | "deep" | "clear" | "share" | null;
+
 export function ReadingExperience() {
   const [state, setState] = useState<Journey>(initialJourney);
   const [ready, setReady] = useState(false);
@@ -62,6 +66,8 @@ export function ReadingExperience() {
   const chapter = chapters[current?.topic ?? Math.floor(state.index / 5)] ?? chapters[0];
   const completed = cards.filter((c) => state.feedback[c.id]).length;
   const answered = Object.values(state.feedback).filter((v) => v !== "skip").length;
+  const resonated = Object.values(state.feedback).filter((v) => v === "yes").length;
+  const notMe = Object.values(state.feedback).filter((v) => v === "no").length;
 
   useEffect(() => {
     try {
@@ -72,10 +78,11 @@ export function ReadingExperience() {
           setState(parsed.data);
       }
     } catch {
-      setNotice("Your saved progress couldn’t be read. A fresh session is ready.");
+      setNotice("Saved progress could not be read. A fresh session is ready.");
     }
     setReady(true);
   }, []);
+
   useEffect(() => {
     if (!ready) return;
     try {
@@ -87,25 +94,27 @@ export function ReadingExperience() {
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       }
     } catch {
-      setNotice("Device storage is unavailable. Your progress will stay in this open page only.");
+      setNotice("Storage is unavailable. Progress will remain in this open page only.");
     }
   }, [state, ready]);
+
   useEffect(() => {
-    if (ready) {
-      heading.current?.focus();
-    }
+    if (ready) heading.current?.focus();
   }, [state.phase, ready]);
+
   useEffect(() => {
     if (ready && (state.phase === "cards" || state.phase === "extras")) cardRegion.current?.focus();
   }, [state.index, state.extraIndex, state.phase, ready]);
 
   const update = (patch: Partial<Journey>) => setState((s) => ({ ...s, ...patch }));
+
   function start(e: FormEvent) {
     e.preventDefault();
     const problem = validateBirth(state);
     setError(problem);
     if (!problem) update({ phase: "chart", name: state.name.trim(), place: state.place.trim() });
   }
+
   function respond(feedback: Feedback) {
     if (!current) return;
     setHistory((h) => [
@@ -129,14 +138,9 @@ export function ReadingExperience() {
       if (s.index % 5 === 4) return { ...next, phase: "chapterDone" };
       return { ...next, index: s.index + 1 };
     });
-    setNotice(
-      feedback === "yes"
-        ? "Resonates recorded."
-        : feedback === "no"
-          ? "Not me recorded. Honesty is useful."
-          : "Card skipped. You can revisit it.",
-    );
+    setNotice(feedback === "yes" ? "Resonates." : feedback === "no" ? "Not me." : "Skipped.");
   }
+
   function undo() {
     const last = history.at(-1);
     if (!last) return;
@@ -147,8 +151,9 @@ export function ReadingExperience() {
       return { ...s, index: last.index, extraIndex: last.extraIndex, phase: last.phase, feedback };
     });
     setHistory((h) => h.slice(0, -1));
-    setNotice("Last response undone.");
+    setNotice("Undone.");
   }
+
   function bookmark(card: Insight) {
     setState((s) => ({
       ...s,
@@ -157,6 +162,7 @@ export function ReadingExperience() {
         : [...s.bookmarks, card.id],
     }));
   }
+
   function interest(topic: number) {
     setState((s) => ({
       ...s,
@@ -165,6 +171,7 @@ export function ReadingExperience() {
         : [...s.interests, topic],
     }));
   }
+
   function skipChapter() {
     const end = Math.floor(state.index / 5) * 5 + 4;
     setState((s) => {
@@ -175,23 +182,27 @@ export function ReadingExperience() {
       }
       return { ...s, feedback, index: end, phase: "chapterDone" };
     });
-    setNotice("Chapter skipped. Revisit it from the chapter menu.");
+    setNotice("Chapter skipped.");
   }
+
   function nextChapter() {
     update({
       phase: state.index >= 39 ? "chaptersDone" : "cards",
       index: Math.min(39, state.index + 1),
     });
   }
+
   function startExtras() {
     const ranked = rankExtras(state.feedback, state.interests);
     update({ extraIds: ranked.map((c) => c.id), extraIndex: 0, phase: "extras" });
     setHistory([]);
   }
+
   function openCollection(phase: "saved" | "full") {
     setReturnPhase(state.phase);
     update({ phase });
   }
+
   function clear() {
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -203,15 +214,16 @@ export function ReadingExperience() {
     setHistory([]);
     setDialog(null);
     setError("");
-    setNotice("All Self. birth details, feedback and saved cards cleared on this device.");
+    setNotice("Local data cleared.");
   }
+
   async function share(card: Insight) {
     const text = shareText(card);
     setSharedCard(card);
     if (navigator.share) {
       try {
         await navigator.share({ title: "A reflection from Self.", text });
-        setNotice("Card shared without birth details.");
+        setNotice("Card shared.");
         return;
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") return;
@@ -219,12 +231,13 @@ export function ReadingExperience() {
     }
     try {
       await navigator.clipboard.writeText(text);
-      setNotice("Card copied. No birth details included.");
+      setNotice("Card copied.");
     } catch {
-      setNotice("Copy is unavailable here. Select the text below to share.");
+      setNotice("Copy is unavailable. Select the text below.");
     }
     setDialog("share");
   }
+
   const topTopics = [...chapters.keys()]
     .map((topic) => ({
       topic,
@@ -241,65 +254,50 @@ export function ReadingExperience() {
   return (
     <main className="reading-page page-width">
       <div className="reading-toolbar">
-        <span className="demo-badge">
-          <span /> ILLUSTRATIVE DEMO
-        </span>
-        <div>
-          <button onClick={() => setDialog("menu")} className="text-link" disabled={!ready}>
-            <List size={17} /> Chapters
-          </button>
-          <button onClick={() => openCollection("saved")} className="text-link" disabled={!ready}>
-            <Bookmark size={16} /> Saved ({state.bookmarks.length})
-          </button>
-          <button onClick={() => setDialog("clear")} className="text-link" disabled={!ready}>
-            <RotateCcw size={15} /> Restart
-          </button>
+        <p className="reading-disclaimer">Illustrative demo · not calculated from birth details</p>
+        <div className="toolbar-actions">
+          <IconButton label="Chapters" onClick={() => setDialog("menu")} disabled={!ready}>
+            <List size={19} />
+          </IconButton>
+          <IconButton
+            label={`Open ${state.bookmarks.length} saved cards`}
+            onClick={() => openCollection("saved")}
+            disabled={!ready}
+          >
+            <Bookmark size={18} />
+            <span className="toolbar-count" aria-hidden="true">
+              {state.bookmarks.length}
+            </span>
+          </IconButton>
+          <IconButton label="Restart and clear data" onClick={() => setDialog("clear")} disabled={!ready}>
+            <RotateCcw size={17} />
+          </IconButton>
         </div>
       </div>
-      <p className="reading-disclaimer">
-        Not calculated from birth details. No real placements or predictions. You decide what fits.
-      </p>
       <div aria-live="polite" role="status" className="status-message">
         {notice}
       </div>
+
       {state.phase === "form" && (
         <section className="form-layout">
           <div className="form-intro">
-            <span className="eyebrow">A NEW CONVERSATION WITH YOURSELF</span>
             <h1 ref={heading} tabIndex={-1}>
-              First, a little
-              <br />
-              about you.
+              Your details.
             </h1>
-            <p>
-              No perfect birth time? No problem.
-              <br />
-              This is a place to get curious, not get labelled.
-            </p>
-            <SelfArt small />
             <div className="privacy-note">
               <LockKeyhole size={17} />
-              <p>
-                Only on your device. Never sent to us.
-                <br />
-                <strong>Free. No account. No notifications.</strong>
-              </p>
+              <p>Only on this device.</p>
             </div>
           </div>
           <form className="birth-form" onSubmit={start} noValidate>
-            <h2>Your starting point</h2>
-            <p className="form-description">
-              These details are for the prototype experience only. The demo cards are the same
-              starting set for everyone.
-            </p>
             <label htmlFor="name">
-              What should we call you? <span>Optional</span>
+              Name <span>Optional</span>
             </label>
             <input
               id="name"
               autoComplete="given-name"
               maxLength={60}
-              placeholder="Your first name"
+              placeholder="First name"
               value={state.name}
               onChange={(e) => update({ name: e.target.value })}
             />
@@ -313,7 +311,7 @@ export function ReadingExperience() {
               value={state.dob}
               onChange={(e) => update({ dob: e.target.value })}
             />
-            <label htmlFor="time">Time of birth</label>
+            <label htmlFor="time">Birth time</label>
             <input
               id="time"
               type="time"
@@ -329,8 +327,8 @@ export function ReadingExperience() {
                 onChange={(e) =>
                   update({ unknown: e.target.checked, time: e.target.checked ? "" : state.time })
                 }
-              />{" "}
-              I don’t know my time
+              />
+              I don’t know
             </label>
             <label htmlFor="place">Birthplace</label>
             <input
@@ -342,22 +340,16 @@ export function ReadingExperience() {
               value={state.place}
               onChange={(e) => update({ place: e.target.value })}
             />
-            <p className="field-help">
-              A simple text entry — no location lookup or chart calculation.
-            </p>
             <div className="consent-box">
               <label className="checkbox-row">
                 <input
                   type="checkbox"
                   checked={state.consent}
                   onChange={(e) => update({ consent: e.target.checked })}
-                />{" "}
-                Remember my progress on this device
+                />
+                Save on this device
               </label>
-              <p>
-                Optional. Off by default: this browser session only. If enabled, details and
-                responses stay in this browser until you clear them. Avoid on a shared device.
-              </p>
+              <p>Off: session only. On: saved here until cleared.</p>
             </div>
             {error && (
               <p role="alert" className="form-error">
@@ -365,27 +357,23 @@ export function ReadingExperience() {
               </p>
             )}
             <button type="submit" className="button primary large full-width" disabled={!ready}>
-              Explore the demo <ArrowRight size={18} />
+              Continue <ArrowRight size={18} />
             </button>
-            <span className="form-bottom-note">A mirror, not a prediction.</span>
           </form>
         </section>
       )}
 
       {state.phase === "chart" && (
         <section className="chart-section">
-          <span className="eyebrow">BEFORE WE BEGIN</span>
           <h1 ref={heading} tabIndex={-1}>
-            {state.name ? `${state.name}, meet a new perspective.` : "Meet a new perspective."}
+            A lens, not a label.
           </h1>
-          <p>A traditional framework. An entirely illustrative journey.</p>
           <div className="chart-layout">
             <div className="chart-panel tone-sage">
-              <span className="eyebrow">SAMPLE CHART STRUCTURE</span>
               <svg
                 viewBox="0 0 320 320"
                 role="img"
-                aria-label="Illustrative twelve-house Vedic chart structure with no planetary placements"
+                aria-label="Illustrative twelve-house chart structure with no planetary placements"
               >
                 <rect x="20" y="20" width="280" height="280" fill="none" stroke="currentColor" />
                 <path
@@ -412,46 +400,19 @@ export function ReadingExperience() {
                   </text>
                 ))}
               </svg>
-              <strong>Structure only · no placements</strong>
-              <p>
-                Numbers show twelve house areas, not your signs or planets. This chart is not
-                calculated.
-              </p>
+              <strong>Sample structure · no placements</strong>
             </div>
             <div className="chart-copy">
-              <h2>
-                A chart is a lens.
-                <br />
-                You’re still the whole picture.
-              </h2>
-              <p>
-                In Vedic astrology, twelve houses traditionally represent areas of life. We use
-                those themes to organise questions, not to define you.
-              </p>
-              <ul>
-                <li>
-                  <Check size={17} /> 8 chapters, 5 distinct cards each
-                </li>
-                <li>
-                  <Check size={17} /> 10 extra cards shaped by your feedback
-                </li>
-                <li>
-                  <Check size={17} /> A final reflection in your own terms
-                </li>
-              </ul>
-              <p>
-                Right: resonates. Left: not me. Skip anything. Bookmark what you want to keep. “More
-                about this topic” is a separate choice.
-              </p>
+              <p>40 cards, then 10 shaped by your feedback.</p>
               <button
                 className="button primary large"
                 onClick={() => update({ phase: "cards", index: 0 })}
               >
-                Begin chapter one <ArrowRight size={18} />
+                Begin <ArrowRight size={18} />
               </button>
-              <button className="text-link back-form" onClick={() => update({ phase: "form" })}>
-                Edit my details
-              </button>
+              <IconButton label="Edit details" className="back-form" onClick={() => update({ phase: "form" })}>
+                <ArrowLeft size={18} />
+              </IconButton>
             </div>
           </div>
         </section>
@@ -460,29 +421,16 @@ export function ReadingExperience() {
       {(state.phase === "cards" || state.phase === "extras") && current && (
         <section className="reader-layout">
           <aside className="reader-sidebar">
-            <span className="eyebrow">
-              {isExtra ? "MADE MORE PERSONAL" : "YOUR EIGHT CHAPTERS"}
-            </span>
             <h1 ref={heading} tabIndex={-1}>
-              {isExtra ? "A little deeper." : chapter.name}
+              {isExtra ? "Extra cards" : chapter.name}
             </h1>
-            <p>
-              {isExtra
-                ? "Ten additional prompts, ranked by the topics you asked for and your responses — not by your birth details."
-                : "Take what feels true. Leave what doesn’t. Your honest response matters more than agreement."}
-            </p>
             <div className="progress-label">
               <span>
-                {isExtra
-                  ? `Extra ${state.extraIndex + 1} of 10`
-                  : `Chapter ${current.topic + 1} of 8`}
-              </span>
-              <span>
-                {isExtra ? state.extraIndex : completed}/{isExtra ? 10 : 40}
+                {isExtra ? state.extraIndex + 1 : state.index + 1}/{isExtra ? 10 : 40}
               </span>
             </div>
             <progress
-              value={isExtra ? state.extraIndex : completed}
+              value={isExtra ? state.extraIndex + 1 : state.index + 1}
               max={isExtra ? 10 : 40}
               aria-label="Reading progress"
             />
@@ -494,11 +442,7 @@ export function ReadingExperience() {
                     key={c.name}
                     onClick={() => update({ index: i * 5, phase: "cards" })}
                   >
-                    <span>0{i + 1}</span>
                     {c.name}
-                    <span className="chapter-count">
-                      {cards.filter((card) => card.topic === i && state.feedback[card.id]).length}/5
-                    </span>
                   </button>
                 ))}
               </div>
@@ -508,24 +452,28 @@ export function ReadingExperience() {
               aria-pressed={state.interests.includes(current.topic)}
               onClick={() => interest(current.topic)}
             >
-              <Sparkles size={17} />
-              {state.interests.includes(current.topic)
-                ? "Topic interest added"
-                : "More about this topic"}
-              <span>{state.interests.includes(current.topic) ? "✓" : "+"}</span>
-            </button>
-            <p className="field-help">
-              Topic interest is independent of whether this card resonates.
-            </p>
-            <button className="text-link" onClick={() => setDialog("why")}>
-              Why this insight? <ArrowUpRight size={15} />
+              {state.interests.includes(current.topic) ? <Check size={17} /> : <Plus size={17} />}
+              {state.interests.includes(current.topic) ? "Topic selected" : "More on this topic"}
             </button>
           </aside>
           <div className="reader-stage">
+            {!state.tutorialSeen && (
+              <div className="swipe-tutorial" role="note" aria-label="Swipe tutorial">
+                <MoveHorizontal size={22} />
+                <p>
+                  <strong>Left: not me. Right: resonates.</strong>
+                  <br />
+                  Buttons and arrow keys work too.
+                </p>
+                <IconButton label="Dismiss tutorial" onClick={() => update({ tutorialSeen: true })}>
+                  <X size={17} />
+                </IconButton>
+              </div>
+            )}
             <section
               ref={cardRegion}
               tabIndex={0}
-              aria-label="Insight card. Use left arrow for not me, right arrow for resonates, S to skip, B to bookmark, U to undo."
+              aria-label="Insight card. Left arrow: not me. Right arrow: resonates. S: skip. B: bookmark. U: undo."
               className={`insight-card tone-${chapter.color}`}
               style={{ transform: `translateX(${drag}px) rotate(${drag / 35}deg)` }}
               onKeyDown={(e) => {
@@ -557,8 +505,8 @@ export function ReadingExperience() {
                 pointer.current = null;
                 setDrag(0);
                 if (start) {
-                  const x = e.clientX - start.x,
-                    y = e.clientY - start.y;
+                  const x = e.clientX - start.x;
+                  const y = e.clientY - start.y;
                   if (Math.abs(x) > 65 && Math.abs(x) > Math.abs(y) * 1.3)
                     respond(x > 0 ? "yes" : "no");
                 }
@@ -568,73 +516,52 @@ export function ReadingExperience() {
                 setDrag(0);
               }}
             >
-              <div className="card-meta">
-                <span>
-                  {isExtra
-                    ? "EXTRA REFLECTION"
-                    : `0${current.topic + 1} / ${chapter.name.toUpperCase()}`}
-                  <br />
-                  <span className="card-demo">ILLUSTRATIVE DEMO</span>
-                </span>
-                <button
-                  className="icon-button"
-                  aria-label={
-                    state.bookmarks.includes(current.id) ? "Remove bookmark" : "Bookmark card"
-                  }
+              <div className="card-actions">
+                <IconButton label="Open deep dive" onClick={() => setDialog("deep")}>
+                  <Info size={19} />
+                </IconButton>
+                <IconButton label="Share card" onClick={() => share(current)}>
+                  <Share2 size={18} />
+                </IconButton>
+                <IconButton
+                  label={state.bookmarks.includes(current.id) ? "Remove bookmark" : "Bookmark card"}
                   aria-pressed={state.bookmarks.includes(current.id)}
                   onClick={() => bookmark(current)}
                 >
                   <Bookmark
-                    size={21}
+                    size={20}
                     fill={state.bookmarks.includes(current.id) ? "currentColor" : "none"}
                   />
-                </button>
+                </IconButton>
               </div>
               <TopicArt topic={current.topic} />
-              <span className="card-kind">
-                {current.kind === "challenge" ? "A GENTLE CHALLENGE" : "A MOMENT OF REFLECTION"}
-              </span>
               <h2 key={current.id}>{current.title}</h2>
               <p>{current.body}</p>
-              <div className="practice">
-                <span>TRY THIS</span>
-                <p>{current.practice}</p>
-              </div>
-              <div className="card-foot">
-                <span>
-                  {isExtra ? state.extraIndex + 1 : (state.index % 5) + 1} / {isExtra ? 10 : 5}
-                </span>
-                <button className="text-link" onClick={() => share(current)}>
-                  <Share2 size={15} /> Share card
-                </button>
-              </div>
             </section>
             <div className="response-buttons">
               <button className="response-button" onClick={() => respond("no")}>
                 <X size={22} />
                 <span>Not me</span>
-                <kbd>←</kbd>
               </button>
               <button className="response-button resonate" onClick={() => respond("yes")}>
                 <Heart size={22} />
                 <span>Resonates</span>
-                <kbd>→</kbd>
               </button>
             </div>
             <div className="reader-secondary">
-              <button className="text-link" disabled={history.length === 0} onClick={undo}>
-                <RotateCcw size={15} /> Undo
-              </button>
-              <span>Swipe, use arrow keys, or tap</span>
-              <button className="text-link" onClick={() => respond("skip")}>
-                Skip card <SkipForward size={15} />
-              </button>
+              <IconButton label="Undo last response" disabled={history.length === 0} onClick={undo}>
+                <RotateCcw size={17} />
+              </IconButton>
+              <IconButton label="Skip card" onClick={() => respond("skip")}>
+                <SkipForward size={18} />
+              </IconButton>
+              {!isExtra && (
+                <IconButton label="Skip chapter" onClick={skipChapter}>
+                  <SkipForward size={18} />
+                  <SkipForward size={18} />
+                </IconButton>
+              )}
             </div>
-            {!isExtra && (
-              <button className="skip-chapter plain-button" onClick={skipChapter}>
-                Skip this chapter
-              </button>
-            )}
           </div>
         </section>
       )}
@@ -642,68 +569,56 @@ export function ReadingExperience() {
       {state.phase === "chapterDone" && (
         <section className="milestone">
           <TopicArt topic={Math.floor(state.index / 5)} />
-          <span className="eyebrow">CHAPTER {Math.floor(state.index / 5) + 1} COMPLETE</span>
           <h1 ref={heading} tabIndex={-1}>
-            A little more
-            <br />
-            understanding.
+            {chapters[Math.floor(state.index / 5)]?.name} complete.
           </h1>
           <p>
-            {chapters[Math.floor(state.index / 5)]?.name}:{" "}
             {
               cards.filter(
                 (c) => c.topic === Math.floor(state.index / 5) && state.feedback[c.id] === "yes",
               ).length
             }{" "}
-            resonated,{" "}
+            resonated ·{" "}
             {
               cards.filter(
                 (c) => c.topic === Math.floor(state.index / 5) && state.feedback[c.id] === "no",
               ).length
             }{" "}
-            didn’t,{" "}
+            not me ·{" "}
             {
               cards.filter(
                 (c) => c.topic === Math.floor(state.index / 5) && state.feedback[c.id] === "skip",
               ).length
             }{" "}
-            skipped.
-            <br />
-            Every response is welcome.
+            skipped
           </p>
           <button className="button primary large" onClick={nextChapter}>
-            {state.index === 39 ? "Finish the eight chapters" : "Next chapter"}
+            {state.index === 39 ? "Finish" : "Next chapter"}
             <ArrowRight size={18} />
           </button>
           <div className="milestone-actions">
-            <button
-              className="text-link"
+            <IconButton
+              label="Revisit chapter"
               onClick={() => update({ index: Math.floor(state.index / 5) * 5, phase: "cards" })}
             >
-              Revisit this chapter
-            </button>
-            <button className="text-link" disabled={!history.length} onClick={undo}>
-              Undo last response
-            </button>
+              <RotateCcw size={18} />
+            </IconButton>
+            <IconButton label="Undo last response" disabled={!history.length} onClick={undo}>
+              <ArrowLeft size={18} />
+            </IconButton>
+            <IconButton label="Chapters" onClick={() => setDialog("menu")}>
+              <List size={18} />
+            </IconButton>
           </div>
-          <button className="text-link" onClick={() => setDialog("menu")}>
-            Choose another chapter
-          </button>
         </section>
       )}
 
       {state.phase === "chaptersDone" && (
         <section className="milestone wide-milestone">
-          <span className="eyebrow">EIGHT CHAPTERS. MANY SIDES OF YOU.</span>
           <h1 ref={heading} tabIndex={-1}>
-            Follow your curiosity.
+            Choose your interests.
           </h1>
-          <p>
-            You explored {completed} of 40 cards, including skips. Choose any topics you want to go
-            deeper into.
-            <br />
-            Your explicit interests count most; resonance helps rank topics too.
-          </p>
+          <p>Your choices rank 10 reflections and gentle challenges.</p>
           <div className="topic-choices">
             {chapters.map((c, i) => (
               <button
@@ -712,26 +627,21 @@ export function ReadingExperience() {
                 aria-pressed={state.interests.includes(i)}
                 onClick={() => interest(i)}
               >
-                <TopicArt topic={i} />
                 {c.name}
-                <span>{state.interests.includes(i) ? "✓" : "+"}</span>
+                <span>{state.interests.includes(i) ? <Check size={17} /> : <Plus size={17} />}</span>
               </button>
             ))}
           </div>
-          <p className="demo-note">
-            The next ten include both reflections and gentle challenges, not just flattering
-            content. With no feedback, a balanced default order is used.
-          </p>
           <button className="button primary large" onClick={startExtras}>
-            Explore my 10 extra cards <ArrowRight size={18} />
+            Explore extras <ArrowRight size={18} />
           </button>
           <div className="milestone-actions">
-            <button className="text-link" onClick={() => update({ phase: "portrait" })}>
-              Skip extras, see my reflection
-            </button>
-            <button className="text-link" onClick={() => setDialog("menu")}>
-              Revisit chapters
-            </button>
+            <IconButton label="Skip to portrait" onClick={() => update({ phase: "portrait" })}>
+              <UserRound size={18} />
+            </IconButton>
+            <IconButton label="Revisit chapters" onClick={() => setDialog("menu")}>
+              <List size={18} />
+            </IconButton>
           </div>
         </section>
       )}
@@ -739,79 +649,59 @@ export function ReadingExperience() {
       {state.phase === "portrait" && (
         <section className="portrait-section">
           <div className="portrait-heading">
-            <span className="eyebrow">NOT A LABEL. YOUR OWN LITTLE MIRROR.</span>
             <h1 ref={heading} tabIndex={-1}>
-              {state.name ? `${state.name}, in your own words.` : "You, in your own words."}
+              {state.name ? `${state.name}, reflected.` : "Your reflection."}
             </h1>
-            <p>
-              A reflective portrait based only on your feedback.
-              <br />
-              <strong>
-                Not a validated personality assessment or calculated astrology reading.
-              </strong>
-            </p>
+            <p>Based on your feedback · not a validated assessment</p>
           </div>
           <div className="portrait-layout">
             <div className="portrait-art tone-sage">
               <SelfArt />
-              <span>{answered} honest responses. No fixed identity.</span>
+              <span>{answered} responses</span>
             </div>
             <div className="portrait-content">
-              <h2>{answered ? "Here’s what you told us." : "Your story is still open."}</h2>
-              <p>
+              <p className="portrait-summary">
                 {answered
-                  ? `You marked ${Object.values(state.feedback).filter((v) => v === "yes").length} cards as resonating and ${Object.values(state.feedback).filter((v) => v === "no").length} as not you. Disagreement is part of this reflection, not a score to improve.`
-                  : "You haven’t rated any cards yet. We can’t infer anything about you from skips or birth details. You can return whenever you’re curious."}
+                  ? `${resonated} resonated · ${notMe} not me`
+                  : "No ratings yet. Skips and birth details reveal nothing about you."}
               </p>
               {topTopics
                 .filter((t) => t.yes > 0 || t.no > 0 || state.interests.includes(t.topic))
                 .slice(0, 3)
                 .map((t) => (
                   <div className="portrait-topic" key={t.topic}>
-                    <span className="eyebrow">
-                      {state.interests.includes(t.topic)
-                        ? "YOU ASKED TO EXPLORE"
-                        : "FROM YOUR RESPONSES"}
-                    </span>
                     <h3>{chapters[t.topic]?.name}</h3>
                     <p>
-                      {t.yes} resonated · {t.no} didn’t.{" "}
-                      {state.interests.includes(t.topic)
-                        ? "You explicitly chose more about this topic."
-                        : "This reflects card responses, not a claim about your personality."}
+                      {t.yes} resonated · {t.no} not me
+                      {state.interests.includes(t.topic) ? " · more requested" : ""}
                     </p>
                   </div>
                 ))}
-              <h3>A question to carry with you</h3>
-              <p>
-                Which idea could you try in real life — and what would help you decide if it is
-                useful?
-              </p>
+              <h3>Try this</h3>
+              <p>Which idea will you test in real life?</p>
               <div className="portrait-actions">
                 <button className="button primary" onClick={() => openCollection("saved")}>
-                  <Bookmark size={17} /> My saved cards ({state.bookmarks.length})
+                  <Bookmark size={17} /> Saved ({state.bookmarks.length})
                 </button>
                 <button className="button secondary" onClick={() => openCollection("full")}>
-                  Full reading <ArrowUpRight size={17} />
+                  Full reading <ArrowRight size={17} />
                 </button>
               </div>
-              <button
-                className="text-link"
-                onClick={() => {
-                  openCollection("full");
-                  setNotice(
-                    "Choose Print / save as PDF on the full reading, then select Save as PDF in your browser.",
-                  );
-                }}
-              >
-                Print-to-PDF instructions
-              </button>
               <div className="milestone-actions">
-                <button className="text-link" onClick={() => setDialog("menu")}>
-                  Revisit chapters
-                </button>
-                <button
-                  className="text-link"
+                <IconButton
+                  label="Open printable reading"
+                  onClick={() => {
+                    openCollection("full");
+                    setNotice("Use Print to save as PDF.");
+                  }}
+                >
+                  <Printer size={18} />
+                </IconButton>
+                <IconButton label="Revisit chapters" onClick={() => setDialog("menu")}>
+                  <List size={18} />
+                </IconButton>
+                <IconButton
+                  label="Revisit extra cards"
                   onClick={() =>
                     update({
                       phase: state.extraIds.length ? "extras" : "chaptersDone",
@@ -819,30 +709,25 @@ export function ReadingExperience() {
                     })
                   }
                 >
-                  Revisit extra cards
-                </button>
+                  <Sparkles size={18} />
+                </IconButton>
               </div>
             </div>
           </div>
           <div className="data-settings">
-            <h3>Your data. Your choice.</h3>
+            <h3>Privacy</h3>
             <label className="checkbox-row">
               <input
                 type="checkbox"
                 checked={state.consent}
                 onChange={(e) => update({ consent: e.target.checked })}
-              />{" "}
-              Remember progress on this device
+              />
+              Save on this device
             </label>
-            <p>
-              {state.consent
-                ? "Saved only in this browser until you clear it."
-                : "Session only. Closing this browser session clears progress."}{" "}
-              No account. No daily notifications.
-            </p>
-            <button className="text-link" onClick={() => setDialog("clear")}>
-              Restart & clear all local data <RotateCcw size={15} />
-            </button>
+            <p>{state.consent ? "Saved here until cleared." : "Session only."}</p>
+            <IconButton label="Restart and clear local data" onClick={() => setDialog("clear")}>
+              <RotateCcw size={17} />
+            </IconButton>
           </div>
         </section>
       )}
@@ -850,33 +735,23 @@ export function ReadingExperience() {
       {(state.phase === "saved" || state.phase === "full") && (
         <section className="collection-section">
           <div className="collection-heading">
-            <div>
-              <span className="eyebrow">ILLUSTRATIVE DEMO · NO BIRTH DETAILS</span>
-              <h1 ref={heading} tabIndex={-1}>
-                {state.phase === "saved" ? "The ideas you kept." : "Your full reading."}
-              </h1>
-              <p>
-                Authored reflections, not calculated placements. Not a validated personality
-                assessment.
-              </p>
-            </div>
+            <h1 ref={heading} tabIndex={-1}>
+              {state.phase === "saved" ? "Saved" : "Full reading"}
+            </h1>
             <div className="collection-actions">
-              <button className="button secondary" onClick={() => update({ phase: returnPhase })}>
-                <ArrowLeft size={16} /> Back
-              </button>
-              <button className="button primary" onClick={() => window.print()}>
-                Print / save as PDF
-              </button>
+              <IconButton label="Back" onClick={() => update({ phase: returnPhase })}>
+                <ArrowLeft size={19} />
+              </IconButton>
+              <IconButton label="Print or save as PDF" onClick={() => window.print()}>
+                <Printer size={19} />
+              </IconButton>
             </div>
           </div>
-          <p className="print-help">
-            The print dialog lets you choose “Save as PDF”. Birth details are never included.
-          </p>
           {state.phase === "saved" && !state.bookmarks.length && (
             <div className="empty-state">
               <Bookmark size={30} />
-              <h2>A little space for what matters.</h2>
-              <p>No bookmarks yet. Tap the bookmark on any card to keep it here.</p>
+              <h2>No saved cards.</h2>
+              <p>Use the bookmark icon to keep one.</p>
               <button
                 className="button primary"
                 onClick={() => update({ phase: state.dob ? "cards" : "form" })}
@@ -891,35 +766,37 @@ export function ReadingExperience() {
               : [...cards, ...extras]
             ).map((c) => (
               <article className={`collection-card tone-${chapters[c.topic]?.color}`} key={c.id}>
-                <span className="eyebrow">{chapters[c.topic]?.name} · ILLUSTRATIVE DEMO</span>
+                <span className="eyebrow">{chapters[c.topic]?.name}</span>
                 <h2>{c.title}</h2>
                 <p>{c.body}</p>
-                <p className="collection-practice">
-                  <strong>Try this:</strong> {c.practice}
-                </p>
-                <div className="collection-feedback">
-                  Your response:{" "}
-                  {state.feedback[c.id] === "yes"
-                    ? "Resonates"
-                    : state.feedback[c.id] === "no"
-                      ? "Not me"
-                      : state.feedback[c.id] === "skip"
-                        ? "Skipped"
-                        : "Not yet rated"}
-                </div>
+                <details className="collection-deep-dive">
+                  <summary>Deep dive</summary>
+                  <p>{c.practice}</p>
+                </details>
+                <p className="print-practice">{c.practice}</p>
+                {state.feedback[c.id] && (
+                  <div className="collection-feedback">
+                    {state.feedback[c.id] === "yes"
+                      ? "Resonates"
+                      : state.feedback[c.id] === "no"
+                        ? "Not me"
+                        : "Skipped"}
+                  </div>
+                )}
                 <div className="collection-card-actions">
-                  <button
-                    className="text-link"
-                    onClick={() => bookmark(c)}
+                  <IconButton
+                    label={state.bookmarks.includes(c.id) ? "Remove bookmark" : "Bookmark card"}
                     aria-pressed={state.bookmarks.includes(c.id)}
+                    onClick={() => bookmark(c)}
                   >
-                    <Bookmark size={15} />
-                    {state.bookmarks.includes(c.id) ? "Remove bookmark" : "Bookmark"}
-                  </button>
-                  <button className="text-link" onClick={() => share(c)}>
-                    <Share2 size={15} />
-                    Share card
-                  </button>
+                    <Bookmark
+                      size={17}
+                      fill={state.bookmarks.includes(c.id) ? "currentColor" : "none"}
+                    />
+                  </IconButton>
+                  <IconButton label="Share card" onClick={() => share(c)}>
+                    <Share2 size={17} />
+                  </IconButton>
                 </div>
               </article>
             ))}
@@ -930,9 +807,8 @@ export function ReadingExperience() {
       <Modal
         open={dialog === "menu"}
         onOpenChange={(open) => !open && setDialog(null)}
-        title="Your chapters"
+        title="Chapters"
       >
-        <p>Jump ahead, skip or revisit. Existing responses stay until you replace them.</p>
         <div className="chapter-menu">
           {chapters.map((c, i) => (
             <button
@@ -942,90 +818,82 @@ export function ReadingExperience() {
                 setDialog(null);
               }}
             >
-              <span>0{i + 1}</span>
-              <div>
-                <strong>{c.name}</strong>
-                <small>
-                  {cards.filter((card) => card.topic === i && state.feedback[card.id]).length} of 5
-                  explored
-                </small>
-              </div>
-              <ChevronRight size={18} />
+              <strong>{c.name}</strong>
             </button>
           ))}
         </div>
         <div className="menu-bottom">
-          <button
-            className="button secondary"
+          <IconButton
+            label="Go to extra cards"
             onClick={() => {
               update({ phase: "chaptersDone" });
               setDialog(null);
             }}
           >
-            Skip to extra reflections
-          </button>
-          <button
-            className="text-link"
+            <Sparkles size={19} />
+          </IconButton>
+          <IconButton
+            label="Go to portrait"
             onClick={() => {
               update({ phase: "portrait" });
               setDialog(null);
             }}
           >
-            See my current portrait
-          </button>
+            <UserRound size={19} />
+          </IconButton>
         </div>
       </Modal>
+
       <Modal
-        open={dialog === "why"}
+        open={dialog === "deep"}
         onOpenChange={(open) => !open && setDialog(null)}
-        title={`A traditional lens: ${chapter.concept}`}
+        title={current?.title ?? "Deep dive"}
       >
-        <TopicArt topic={current?.topic ?? 0} />
-        <p>{chapter.explanation}</p>
-        <p>
-          <strong>Why this card?</strong>{" "}
-          {isExtra
-            ? "This extra card was selected using topic interest and prior resonance when you began the extra reflections."
-            : "This card is part of the same fixed set of forty authored prompts offered to everyone."}
-        </p>
-        <p>
-          This is illustrative demo content. Your date, time and birthplace have not been used to
-          calculate a placement. You are free to disagree.
-        </p>
+        {current && (
+          <div className="deep-dive">
+            <h3>Try this</h3>
+            <p>{current.practice}</p>
+            <h3>{chapter.concept}</h3>
+            <p>{chapter.explanation}</p>
+            <p>
+              {isExtra
+                ? "Chosen from your topic interests and earlier responses."
+                : "One of 40 fixed illustrative prompts."}
+            </p>
+          </div>
+        )}
       </Modal>
+
       <Modal
         open={dialog === "clear"}
         onOpenChange={(open) => !open && setDialog(null)}
-        title="A fresh start?"
+        title="Clear everything?"
       >
-        <p>
-          This deletes all Self. birth details, responses, topic interests, bookmarks and progress
-          stored in this browser. It cannot be undone.
-        </p>
+        <p>Deletes birth details, responses, saved cards and progress from this browser.</p>
         <div className="dialog-actions">
           <button className="button secondary" onClick={() => setDialog(null)}>
-            Keep my progress
+            Cancel
           </button>
           <button className="button primary" onClick={clear}>
-            Clear all & restart
+            Clear all
           </button>
         </div>
       </Modal>
+
       <Modal
         open={dialog === "share"}
         onOpenChange={(open) => !open && setDialog(null)}
-        title="Share a little perspective"
+        title="Share card"
       >
-        <p>Only this card is included. No name, date, time, birthplace or personal responses.</p>
+        <p>No birth details or responses included.</p>
         <label htmlFor="share-copy">Card text</label>
         <textarea
           id="share-copy"
           readOnly
           value={sharedCard ? shareText(sharedCard) : ""}
-          rows={9}
+          rows={7}
           onFocus={(e) => e.currentTarget.select()}
         />
-        <p className="field-help">Select and copy this text to share wherever you choose.</p>
       </Modal>
     </main>
   );

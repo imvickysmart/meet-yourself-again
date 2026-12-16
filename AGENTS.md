@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Self. architecture
+- Keep the landing at `/` and the complete interactive wizard at `/reading`; wizard phases belong to its local state, not extra route files.
+- Keep the fixed demo card catalog, validation, ranking and share-text rules in `src/lib/self-reading.ts`; this isolates business rules for tests.
+- Use only sessionStorage by default and localStorage after explicit consent; this prototype deliberately has no server persistence or birth-data requests.
+- Validate restored state and access browser APIs only in effects or event handlers to preserve SSR safety.
+- Use reusable SVG art and semantic surface tokens from `src/styles.css`; the visual direction must remain crisp and gradient-free.
+- Print the full/saved reading using print CSS and the browser print dialog; shared card text must omit birth details and feedback.

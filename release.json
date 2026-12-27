@@ -1,0 +1,287 @@
+{
+  "teamId": "team_30Rl9ntZEA5AfUIk252GE2Uu",
+  "projectId": "prj_tzBNREOTM0HR6dgFBM66K2Nc5ms7",
+  "source": "dpl_nkGRv6EKNGKeSngHXdUczZudr7g6",
+  "files": [
+    {
+      "file": "admin/index.html",
+      "local": true,
+      "sha": "f5df9529aa582b682f2a180a4cd026deadea052c"
+    },
+    {
+      "file": "api/collect.js",
+      "sha": "120e16cea27be02b95c817c50aabea41fd74e7b1",
+      "size": 4593
+    },
+    {
+      "file": "api/export.js",
+      "local": true,
+      "sha": "ca876a75835dda43c86577b9b8d346c7cc483e59"
+    },
+    {
+      "file": "assets/admin-DjBsbpQ2.js",
+      "sha": "e3111082b91df9025dd3a2e51cb12968070380cf",
+      "size": 2454
+    },
+    {
+      "file": "assets/body.woff",
+      "sha": "48c4bf0a027790701afd7452ba362c61f5b9e8f0",
+      "size": 16956
+    },
+    {
+      "file": "assets/display.woff",
+      "sha": "d9b9a44df5aa3bdcc9c7273f484c50aa8ee31825",
+      "size": 14850
+    },
+    {
+      "file": "assets/dm-sans-LICENSE.txt",
+      "sha": "da67665e95663579cd634c5f1d48147ec4a1a1a0",
+      "size": 4482
+    },
+    {
+      "file": "assets/field-notes-lily.png",
+      "sha": "09fce2e5f63976b70b11ab43fedd19cc51d83bac",
+      "size": 2026422
+    },
+    {
+      "file": "assets/fraunces-LICENSE.txt",
+      "sha": "6b423eeae14983d491c0307f355a521f1b317e5d",
+      "size": 4392
+    },
+    {
+      "file": "assets/get-lore/chessmaster.webp",
+      "sha": "fdd13ddfcee3a82370736142951999713c507622",
+      "size": 107649
+    },
+    {
+      "file": "assets/get-lore/fonts/dm-sans-LICENSE.txt",
+      "sha": "978e42a09948464f58aefbc4998e1cd01559c86f",
+      "size": 4389
+    },
+    {
+      "file": "assets/get-lore/fonts/dm-sans-extra-400-normal.woff2",
+      "sha": "9275fd52e80b254b7d906a5a00489a4c94b0b5b8",
+      "size": 3222
+    },
+    {
+      "file": "assets/get-lore/fonts/dm-sans-extra-500-normal.woff2",
+      "sha": "1596c3437cfae64bf16baa32d7b70bdebdfe0d5a",
+      "size": 3294
+    },
+    {
+      "file": "assets/get-lore/fonts/dm-sans-extra-700-normal.woff2",
+      "sha": "4aea53a5662fc59bf41ab2dca52b8d157328765d",
+      "size": 3297
+    },
+    {
+      "file": "assets/get-lore/fonts/dm-sans-latin-400-normal.woff2",
+      "sha": "622813917f74baf0c9f684b8dd1a800735b07b37",
+      "size": 13158
+    },
+    {
+      "file": "assets/get-lore/fonts/dm-sans-latin-500-normal.woff2",
+      "sha": "c8724607fd2b05dfced106aeb3fdf72650e0b820",
+      "size": 13530
+    },
+    {
+      "file": "assets/get-lore/fonts/dm-sans-latin-700-normal.woff2",
+      "sha": "b87ea16e7d659511879dd50bfee704aa7a60b9bc",
+      "size": 13410
+    },
+    {
+      "file": "assets/get-lore/fonts/dm-sans-latin-ext-400-normal.woff2",
+      "sha": "4a893cff4244d7aaf2cfb8f1c6bcfa0cace15472",
+      "size": 6420
+    },
+    {
+      "file": "assets/get-lore/fonts/dm-sans-latin-ext-500-normal.woff2",
+      "sha": "108bdf127536b37f426764e28a53dec82e1223f3",
+      "size": 6546
+    },
+    {
+      "file": "assets/get-lore/fonts/dm-sans-latin-ext-700-normal.woff2",
+      "sha": "80638415868711b5438e9d873020b03588df1db5",
+      "size": 6564
+    },
+    {
+      "file": "assets/get-lore/fonts/instrument-serif-LICENSE.txt",
+      "sha": "803882579f53928c37a15759a0d2c6c49350da0c",
+      "size": 4407
+    },
+    {
+      "file": "assets/get-lore/fonts/instrument-serif-extra-400-normal.woff2",
+      "sha": "ae2b65b0807e9c32a7095cda8bbb0beea0f21fa4",
+      "size": 3429
+    },
+    {
+      "file": "assets/get-lore/fonts/instrument-serif-latin-400-normal.woff2",
+      "sha": "9a5bb851f676a0afa00d2cd4425c20bd7010e511",
+      "size": 20436
+    },
+    {
+      "file": "assets/get-lore/fonts/instrument-serif-latin-ext-400-normal.woff2",
+      "sha": "1c974dc0fc4c60def072e052ac810193a18685a7",
+      "size": 10872
+    },
+    {
+      "file": "assets/get-lore/loading.svg",
+      "local": true,
+      "sha": "dbafa69fc84d21e4ae4ec68d260c2c71b98fc3d0"
+    },
+    {
+      "file": "assets/get-lore/logo.svg",
+      "sha": "384ea5e650e0e8d93e3d4dae3ec79e2a6bab9af4",
+      "size": 2730
+    },
+    {
+      "file": "assets/get-lore/role100.jpg",
+      "local": true,
+      "sha": "4e731ef308d60e1d5c1ab83b091444caf80c49e8"
+    },
+    {
+      "file": "assets/get-lore/role104.png",
+      "local": true,
+      "sha": "ad366cd0f410e0d0aeb99e590469b115a31d3c5f"
+    },
+    {
+      "file": "assets/get-lore/role111.png",
+      "local": true,
+      "sha": "a2569aaaeb958dd72835fa0b79e481b9f1b28728"
+    },
+    {
+      "file": "assets/get-lore/role124.png",
+      "local": true,
+      "sha": "b535783c2f3ab3521bc867fbb0cb1c03e6f95979"
+    },
+    {
+      "file": "assets/get-lore/role127.jpg",
+      "local": true,
+      "sha": "e6209feb68ad5ef9b35063685d8201be401b09c2"
+    },
+    {
+      "file": "assets/get-lore/role128.jpg",
+      "local": true,
+      "sha": "8b833f13fffd7551047d6cc7245f6466bec4780a"
+    },
+    {
+      "file": "assets/get-lore/role133.jpg",
+      "local": true,
+      "sha": "26a8dde6fd065385bd5fa34c28c9a89b2e5e0ac2"
+    },
+    {
+      "file": "assets/get-lore/role145.png",
+      "local": true,
+      "sha": "cca1ba9ea5c687d03c398554d1d70f846ca6a9c8"
+    },
+    {
+      "file": "assets/get-lore/role150.png",
+      "local": true,
+      "sha": "88691e979f555740935d8b076baf487fbf5f3b66"
+    },
+    {
+      "file": "assets/get-lore/role152.png",
+      "local": true,
+      "sha": "cef6af35ac32ffd876a96c5c0e7a71513e6b1840"
+    },
+    {
+      "file": "assets/get-lore/role160.jpg",
+      "local": true,
+      "sha": "b51b52c9940c2e7b11a8ad08091b813cf36848c2"
+    },
+    {
+      "file": "assets/get-lore/role162.png",
+      "local": true,
+      "sha": "1a9dcc55b5a815a999f73c59bc1cfb26674c6a9d"
+    },
+    {
+      "file": "assets/get-lore/spiral.png",
+      "sha": "df534872fae5d055691ed6fb18ac835c70226f8c",
+      "size": 39801
+    },
+    {
+      "file": "assets/get-lore/stack.png",
+      "sha": "7ef40c2c1c98d76a79193245a39b3e4aef734e9e",
+      "size": 21573
+    },
+    {
+      "file": "assets/get-lore/wordmark.png",
+      "sha": "861107fcaa95f5fd615364350a535eca85e2043c",
+      "size": 9387
+    },
+    {
+      "file": "assets/italic.woff",
+      "sha": "5692b9a73af4006efcaecd128787c26e4d35997d",
+      "size": 27000
+    },
+    {
+      "file": "assets/lore-preview.png",
+      "sha": "43758c88b9fa0ee98c91a64accc45d249bbd3dcf",
+      "size": 59667
+    },
+    {
+      "file": "assets/lore17.js",
+      "local": true,
+      "sha": "f12b277daff1ff23ab07d637a83eceb782c058d9"
+    },
+    {
+      "file": "assets/main-Dxo00B_d.css",
+      "local": true,
+      "sha": "3213456494fbeb5cb8844161556e03c14d4cff61"
+    },
+    {
+      "file": "assets/noto-tamil-LICENSE.txt",
+      "sha": "6e2747d40e9f01a8bc22245e59e97e1add819e27",
+      "size": 5208
+    },
+    {
+      "file": "assets/space-grotesk-LICENSE.txt",
+      "sha": "e6f1aedf7c9e5b554e715b49567c62d63edb0954",
+      "size": 4497
+    },
+    {
+      "file": "assets/styles-Oq55ubse.css",
+      "local": true,
+      "sha": "0f426b0e6ec53ff4325d187e2d2aad3b8ba0896e"
+    },
+    {
+      "file": "assets/styles-tNrcMjZO.js",
+      "local": true,
+      "sha": "7e3d79ac54039e16d86f648ae5dbc50712176b3f"
+    },
+    {
+      "file": "assets/tamil-bold.ttf",
+      "sha": "16cf013b0ff6c8d4f8bbdda44ae3ff3afe842c22",
+      "size": 75741
+    },
+    {
+      "file": "assets/tamil-regular.ttf",
+      "sha": "c4883c7b3e8af138aa49507f861ca0b24f222448",
+      "size": 72609
+    },
+    {
+      "file": "assets/tarot-bold.ttf",
+      "sha": "bfea6fbb06f1f043b90e93628e38bac030e5cf07",
+      "size": 72492
+    },
+    {
+      "file": "credits.html",
+      "local": true,
+      "sha": "0a4559242058ca515b9f71287b6b165d46986ebf"
+    },
+    {
+      "file": "index.html",
+      "local": true,
+      "sha": "2954648540d80b6b550d7ccdf4f39da045ae3869"
+    },
+    {
+      "file": "lib/export.cjs",
+      "sha": "c23827d5b7744f139479660ab634507704d61531",
+      "size": 2565
+    },
+    {
+      "file": "package.json",
+      "local": true,
+      "sha": "0fdf28a46cd5a8c6b44edbdc958093be33d04119"
+    }
+  ]
+}

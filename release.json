@@ -1,12 +1,12 @@
 {
   "teamId": "team_30Rl9ntZEA5AfUIk252GE2Uu",
   "projectId": "prj_tzBNREOTM0HR6dgFBM66K2Nc5ms7",
-  "source": "dpl_nkGRv6EKNGKeSngHXdUczZudr7g6",
+  "source": "dpl_75cCtR3TNhZEGc2ZBW77w1PEYToD",
   "files": [
     {
       "file": "admin/index.html",
-      "local": true,
-      "sha": "f5df9529aa582b682f2a180a4cd026deadea052c"
+      "sha": "f5df9529aa582b682f2a180a4cd026deadea052c",
+      "size": 533
     },
     {
       "file": "api/collect.js",
@@ -15,8 +15,8 @@
     },
     {
       "file": "api/export.js",
-      "local": true,
-      "sha": "ca876a75835dda43c86577b9b8d346c7cc483e59"
+      "sha": "ca876a75835dda43c86577b9b8d346c7cc483e59",
+      "size": 1421
     },
     {
       "file": "assets/admin-DjBsbpQ2.js",
@@ -125,8 +125,8 @@
     },
     {
       "file": "assets/get-lore/loading.svg",
-      "local": true,
-      "sha": "dbafa69fc84d21e4ae4ec68d260c2c71b98fc3d0"
+      "sha": "dbafa69fc84d21e4ae4ec68d260c2c71b98fc3d0",
+      "size": 1857
     },
     {
       "file": "assets/get-lore/logo.svg",
@@ -135,63 +135,63 @@
     },
     {
       "file": "assets/get-lore/role100.jpg",
-      "local": true,
-      "sha": "4e731ef308d60e1d5c1ab83b091444caf80c49e8"
+      "sha": "4e731ef308d60e1d5c1ab83b091444caf80c49e8",
+      "size": 143844
     },
     {
       "file": "assets/get-lore/role104.png",
-      "local": true,
-      "sha": "ad366cd0f410e0d0aeb99e590469b115a31d3c5f"
+      "sha": "ad366cd0f410e0d0aeb99e590469b115a31d3c5f",
+      "size": 338502
     },
     {
       "file": "assets/get-lore/role111.png",
-      "local": true,
-      "sha": "a2569aaaeb958dd72835fa0b79e481b9f1b28728"
+      "sha": "a2569aaaeb958dd72835fa0b79e481b9f1b28728",
+      "size": 544440
     },
     {
       "file": "assets/get-lore/role124.png",
-      "local": true,
-      "sha": "b535783c2f3ab3521bc867fbb0cb1c03e6f95979"
+      "sha": "b535783c2f3ab3521bc867fbb0cb1c03e6f95979",
+      "size": 86523
     },
     {
       "file": "assets/get-lore/role127.jpg",
-      "local": true,
-      "sha": "e6209feb68ad5ef9b35063685d8201be401b09c2"
+      "sha": "e6209feb68ad5ef9b35063685d8201be401b09c2",
+      "size": 168417
     },
     {
       "file": "assets/get-lore/role128.jpg",
-      "local": true,
-      "sha": "8b833f13fffd7551047d6cc7245f6466bec4780a"
+      "sha": "8b833f13fffd7551047d6cc7245f6466bec4780a",
+      "size": 162801
     },
     {
       "file": "assets/get-lore/role133.jpg",
-      "local": true,
-      "sha": "26a8dde6fd065385bd5fa34c28c9a89b2e5e0ac2"
+      "sha": "26a8dde6fd065385bd5fa34c28c9a89b2e5e0ac2",
+      "size": 83463
     },
     {
       "file": "assets/get-lore/role145.png",
-      "local": true,
-      "sha": "cca1ba9ea5c687d03c398554d1d70f846ca6a9c8"
+      "sha": "cca1ba9ea5c687d03c398554d1d70f846ca6a9c8",
+      "size": 332952
     },
     {
       "file": "assets/get-lore/role150.png",
-      "local": true,
-      "sha": "88691e979f555740935d8b076baf487fbf5f3b66"
+      "sha": "88691e979f555740935d8b076baf487fbf5f3b66",
+      "size": 200097
     },
     {
       "file": "assets/get-lore/role152.png",
-      "local": true,
-      "sha": "cef6af35ac32ffd876a96c5c0e7a71513e6b1840"
+      "sha": "cef6af35ac32ffd876a96c5c0e7a71513e6b1840",
+      "size": 488367
     },
     {
       "file": "assets/get-lore/role160.jpg",
-      "local": true,
-      "sha": "b51b52c9940c2e7b11a8ad08091b813cf36848c2"
+      "sha": "b51b52c9940c2e7b11a8ad08091b813cf36848c2",
+      "size": 119514
     },
     {
       "file": "assets/get-lore/role162.png",
-      "local": true,
-      "sha": "1a9dcc55b5a815a999f73c59bc1cfb26674c6a9d"
+      "sha": "1a9dcc55b5a815a999f73c59bc1cfb26674c6a9d",
+      "size": 481422
     },
     {
       "file": "assets/get-lore/spiral.png",
@@ -220,13 +220,12 @@
     },
     {
       "file": "assets/lore17.js",
-      "local": true,
-      "sha": "f12b277daff1ff23ab07d637a83eceb782c058d9"
+      "local": true
     },
     {
       "file": "assets/main-Dxo00B_d.css",
-      "local": true,
-      "sha": "3213456494fbeb5cb8844161556e03c14d4cff61"
+      "sha": "d82f4547cb33d007e94273c91d3998cc928c9cbc",
+      "size": 14547
     },
     {
       "file": "assets/noto-tamil-LICENSE.txt",
@@ -240,13 +239,13 @@
     },
     {
       "file": "assets/styles-Oq55ubse.css",
-      "local": true,
-      "sha": "0f426b0e6ec53ff4325d187e2d2aad3b8ba0896e"
+      "sha": "0f426b0e6ec53ff4325d187e2d2aad3b8ba0896e",
+      "size": 56757
     },
     {
       "file": "assets/styles-tNrcMjZO.js",
-      "local": true,
-      "sha": "7e3d79ac54039e16d86f648ae5dbc50712176b3f"
+      "sha": "7e3d79ac54039e16d86f648ae5dbc50712176b3f",
+      "size": 271362
     },
     {
       "file": "assets/tamil-bold.ttf",
@@ -265,13 +264,12 @@
     },
     {
       "file": "credits.html",
-      "local": true,
-      "sha": "0a4559242058ca515b9f71287b6b165d46986ebf"
+      "sha": "0a4559242058ca515b9f71287b6b165d46986ebf",
+      "size": 4140
     },
     {
       "file": "index.html",
-      "local": true,
-      "sha": "2954648540d80b6b550d7ccdf4f39da045ae3869"
+      "local": true
     },
     {
       "file": "lib/export.cjs",
@@ -280,8 +278,8 @@
     },
     {
       "file": "package.json",
-      "local": true,
-      "sha": "0fdf28a46cd5a8c6b44edbdc958093be33d04119"
+      "sha": "0fdf28a46cd5a8c6b44edbdc958093be33d04119",
+      "size": 124
     }
   ]
 }

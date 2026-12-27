@@ -1,0 +1,35 @@
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const j=readFileSync(new URL('./web/assets/lore17.js',import.meta.url),'utf8')
+const section=(a,b)=>j.slice(j.indexOf(a),j.indexOf(b,j.indexOf(a)))
+const [chart,reading,rules]=Function(section("var c_=","function LoreWriter")+section("var t0=","function s0(")+";return [u1,loreReading,loreRules]")()
+const india={zone:"Asia/Kolkata",lat:11.0168,lon:76.9558}
+const now=Date.UTC(2026,11,28)
+const ids=Object.keys(rules)
+assert.equal(ids.length,16)
+let sets=new Set(),types=ids.map(()=>new Set())
+for(let i=0;i<240;i++){
+ const date=new Date(Date.UTC(1970+i%50,i%12,1+i%28)).toISOString().slice(0,10)
+ const s=chart(date,String(i%24).padStart(2,'0')+':17',false,india,now)
+ const cards=ids.map((k,index)=>{
+ const r=reading(s,k,'en'),ta=reading(s,k,'ta')
+ assert.deepEqual(reading(s,k,'en'),r)
+ assert(!/undefined|NaN/.test(JSON.stringify([r,ta])))
+ assert(r.basis&&ta.basis&&ta.body!==r.body)
+ types[index].add(r.body)
+ return r.body})
+ sets.add(cards.join('|'))
+ const limited=chart(date,'',true,india,now)
+ assert.equal(limited.moon,null)
+ for(const id of ids)assert(!/Moon|Lagna|house|dasha/i.test(reading(limited,id,'en').basis))
+}
+console.log(sets.size,types.map(s=>s.size))
+assert(types.every(s=>s.size>=5))
+const s=chart("2000-01-01","17:30",false,india,now)
+assert.equal(s.birth,Date.UTC(2000,0,1,12))
+assert(Math.abs(s.grahas.Sun.longitude-256.5)<0.3)
+assert.equal((s.grahas.Ketu.sign+6)%12,s.grahas.Rahu.sign)
+assert.notEqual(s.ascSign,chart("2000-01-01","17:30",false,{...india,lon:-75},now).ascSign)
+assert.throws(()=>chart("2024-03-10","02:30",false,{...india,zone:"America/New_York"}))
+assert.throws(()=>chart("2024-11-03","01:30",false,{...india,zone:"America/New_York"}))
+console.log("passed")
